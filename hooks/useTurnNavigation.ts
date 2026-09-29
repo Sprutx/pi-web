@@ -15,6 +15,8 @@ export interface TurnInfo {
   scrollTop: number | null;
   /** Tool calls issued anywhere in this turn's assistant replies. */
   toolCount: number;
+  /** Fork: labels of the bookmarked entries in this turn. */
+  bookmarks: string[];
 }
 
 export interface NodeInfo {
@@ -82,6 +84,10 @@ export interface TurnNavigationOptions {
   onRevealHistory: () => void;
   /** False while a phone's turn sheet is closed; a pending jump keeps measuring until it lands. */
   active?: boolean;
+  /** Fork: entry ids of `messages`, index for index, to find bookmarked turns. */
+  entryIds?: string[];
+  /** Fork: bookmark label by entry id. */
+  bookmarkLabels?: Record<string, string>;
 }
 
 export interface TurnNavigation {
@@ -106,6 +112,8 @@ export function useTurnNavigation({
   getStreamingMessage,
   onRevealHistory,
   active = true,
+  entryIds,
+  bookmarkLabels,
 }: TurnNavigationOptions): TurnNavigation {
   const [allNodes, setAllNodes] = useState<NodeInfo[]>([]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -121,6 +129,10 @@ export function useTurnNavigation({
   messagesRef.current = messages;
   const turnAnchorsRef = useRef(turnAnchors);
   turnAnchorsRef.current = turnAnchors;
+  const entryIdsRef = useRef(entryIds);
+  entryIdsRef.current = entryIds;
+  const bookmarkLabelsRef = useRef(bookmarkLabels);
+  bookmarkLabelsRef.current = bookmarkLabels;
 
   const lockActiveNode = useCallback((index: number) => {
     activeNodeLockRef.current = {
@@ -178,10 +190,16 @@ export function useTurnNavigation({
     const allMessages: (AgentMessage | Partial<AgentMessage>)[] = streamingMessage
       ? [...messagesRef.current, streamingMessage]
       : messagesRef.current;
+    const labels = bookmarkLabelsRef.current;
     for (const [messageIdx, message] of allMessages.entries()) {
       // The streaming reply, past `messages`, is never an anchor.
       const isAnchor = turnAnchorsRef.current[messageIdx] === true;
-      if (!isAnchor && message.role !== "assistant") continue;
+      const entryId = entryIdsRef.current?.[messageIdx];
+      const bookmark = labels && entryId ? labels[entryId] : undefined;
+      if (!isAnchor && message.role !== "assistant") {
+        if (bookmark) currentTurn?.bookmarks.push(bookmark);
+        continue;
+      }
       // ChatWindow's refs, in the same order: a hidden anchor renders nothing and has none.
       let element: HTMLDivElement | null = null;
       if (hasTurnRef(message, isAnchor)) {
@@ -199,6 +217,7 @@ export function useTurnNavigation({
             ? elementRect.top - containerRect.top + scrollEl.scrollTop
             : null,
           toolCount: 0,
+          bookmarks: bookmark ? [bookmark] : [],
         };
         turns.push(currentTurn);
         continue;
@@ -209,6 +228,7 @@ export function useTurnNavigation({
       if (currentTurn.scrollTop === null && element && isHiddenCustomMessage(currentTurn.userMessage)) {
         currentTurn.scrollTop = element.getBoundingClientRect().top - containerRect.top + scrollEl.scrollTop;
       }
+      if (bookmark) currentTurn.bookmarks.push(bookmark);
       currentTurn.toolCount += countToolCalls(message);
       const answerMarkdown = getAssistantAnswerMarkdown(message);
       if (answerMarkdown) {
@@ -300,7 +320,7 @@ export function useTurnNavigation({
       updateScroll();
     }, 50);
     return () => clearTimeout(timeout);
-  }, [messages.length, turnAnchors, shouldMeasure, measureNodes, updateScroll]);
+  }, [messages.length, turnAnchors, bookmarkLabels, shouldMeasure, measureNodes, updateScroll]);
 
   useEffect(() => {
     if (!active) return;

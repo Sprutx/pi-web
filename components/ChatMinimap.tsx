@@ -28,6 +28,10 @@ interface Props {
   turnsBefore: number;
   /** ChatWindow's getTurnAnchors() over `messages`: the minimap groups and reads refs as it renders. */
   turnAnchors: readonly boolean[];
+  /** Fork: entry ids of `messages`, index for index, to find bookmarked turns. */
+  entryIds?: string[];
+  /** Fork: bookmark label by entry id. */
+  bookmarkLabels?: Record<string, string>;
 }
 
 const MINIMAP_WIDTH = 36;
@@ -234,6 +238,14 @@ export const ChatMinimapTurnsList = memo(function ChatMinimapTurnsList({
               )}
             </span>
             <div className={styles.content}>
+              {node.targetTurn.bookmarks.map((bookmark, bookmarkIndex) => (
+                <div key={bookmarkIndex} className={styles.bookmark} data-minimap-preview-bookmark="">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                  </svg>
+                  <span>{bookmark}</span>
+                </div>
+              ))}
               <button
                 type="button"
                 className={styles.user}
@@ -323,6 +335,8 @@ export const ChatMinimap = memo(function ChatMinimap({
   onRevealHistory,
   turnsBefore,
   turnAnchors,
+  entryIds,
+  bookmarkLabels,
 }: Props) {
   const { t } = useI18n();
   const {
@@ -339,6 +353,8 @@ export const ChatMinimap = memo(function ChatMinimap({
     scrollContainer,
     getStreamingMessage,
     onRevealHistory,
+    entryIds,
+    bookmarkLabels,
   });
   const [minimapHeight, setMinimapHeight] = useState(600);
   const [minimapHovered, setMinimapHovered] = useState(false);
@@ -528,12 +544,14 @@ export const ChatMinimap = memo(function ChatMinimap({
       {positionedNodes.map((node) => {
         const isNearest = minimapHovered && nearestNode?.index === node.index;
         const isActive = activeIndex === node.index;
+        const bookmarked = node.targetTurn.bookmarks.length > 0;
 
         return (
           <div
             key={node.index}
             data-minimap-node-index={node.index}
             data-minimap-node-active={isActive ? "" : undefined}
+            data-minimap-node-bookmarked={bookmarked ? "" : undefined}
             style={{
               position: "absolute",
               top: `${node.topRatio * 100}%`,
@@ -553,8 +571,10 @@ export const ChatMinimap = memo(function ChatMinimap({
                 width: 8,
                 height: 8,
                 borderRadius: 2,
-                background: isActive ? "rgba(128,128,128,0.42)" : "rgba(128,128,128,0.16)",
-                border: `1.5px solid ${isActive ? "rgba(128,128,128,0.95)" : "rgba(128,128,128,0.58)"}`,
+                background: bookmarked
+                  ? "var(--accent)"
+                  : isActive ? "rgba(128,128,128,0.42)" : "rgba(128,128,128,0.16)",
+                border: `1.5px solid ${bookmarked ? "var(--accent)" : isActive ? "rgba(128,128,128,0.95)" : "rgba(128,128,128,0.58)"}`,
                 boxShadow: isActive ? "0 0 0 2px var(--bg-panel)" : "none",
                 transition: "transform 0.1s, background 0.1s",
                 transform: isNearest ? "scale(1.25)" : "scale(1)",
