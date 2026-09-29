@@ -46,7 +46,8 @@ const noUnitCutEllipsis = {
 
 const eslintConfig = [
   // demo/ is a separate Next.js project with its own lint config.
-  { ignores: ["demo/**", ".claude/**"] },
+  // `.next.prev-*` are build backups kept for rollback; they are generated code.
+  { ignores: ["demo/**", ".claude/**", ".next*/**"] },
   ...coreWebVitals,
   ...typescript,
   {
