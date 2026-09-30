@@ -1164,20 +1164,35 @@ html[data-keyboard-open] .terminal-extra-keys {
   display: flex;
   flex: 0 0 100%;
   flex-direction: column;
-  max-height: min(144px, 18dvh);
+  max-height: min(52dvh, 420px);
   overflow-x: hidden;
-  overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
   background: var(--bg-panel);
 }
 
 .extension-widget-panel {
-  flex-shrink: 0;
+  display: flex;
+  flex-shrink: 1;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
   background: transparent;
+}
+
+/*
+ * The description scrolls; the action rows and hint below the divider stay put,
+ * so a long permission prompt can never hide the choices it ends with. The
+ * actions keep their own overflow guard for the rare prompt with more options
+ * than the panel can show.
+ */
+.extension-widget-body {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 /* The widget triggers and the status line are one row that scrolls sideways as a
@@ -1319,8 +1334,8 @@ button.extension-widget-trigger:focus-visible {
   padding: 8px 12px;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: calc(14px + var(--chat-font-size-offset, 0px));
-  line-height: 1.45;
+  font-size: calc(13px + var(--chat-font-size-offset, 0px));
+  line-height: 1.35;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -1363,6 +1378,16 @@ button.extension-widget-trigger:focus-visible {
 
 .extension-header {
   padding: 0 0 12px;
+}
+
+.extension-widget-actions {
+  flex-shrink: 0;
+  max-height: 45%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  color: var(--text);
 }
 
 .extension-status-line {
