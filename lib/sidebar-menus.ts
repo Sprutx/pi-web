@@ -20,6 +20,7 @@ export type SidebarMenuIcon =
   | "pin"
   | "pin-off"
   | "pencil"
+  | "move"
   | "fork"
   | "dot-outline"
   | "dot"
@@ -63,6 +64,7 @@ const SESSION_ACTION_LABEL_KEYS: Record<SessionMenuActionId, MessageKey> = {
   pin: "sidebar.pin",
   unpin: "sidebar.unpin",
   rename: "sidebar.rename",
+  move: "sidebar.move",
   fork: "sidebar.fork",
   "mark-read": "sidebar.markRead",
   "mark-unread": "sidebar.markUnread",
@@ -77,6 +79,7 @@ const SESSION_ACTION_ICONS: Record<SessionMenuActionId, SidebarMenuIcon> = {
   pin: "pin",
   unpin: "pin-off",
   rename: "pencil",
+  move: "move",
   fork: "fork",
   "mark-read": "dot-outline",
   "mark-unread": "dot",
@@ -105,7 +108,9 @@ export function sessionMenuItems(
       shortcut: entry.shortcut,
       danger: entry.id === "delete",
       disabled: entry.disabledReason !== undefined,
-      disabledReason: entry.disabledReason === "running" ? t("sidebar.cannotArchiveRunning") : undefined,
+      disabledReason: entry.disabledReason === "running"
+        ? t(entry.id === "move" ? "sidebar.moveRunning" : "sidebar.cannotArchiveRunning")
+        : undefined,
       onSelect: ({ shiftKey }) => run(entry.id, shiftKey),
     };
   });
