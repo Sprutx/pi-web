@@ -17,6 +17,8 @@ function fakeContainer({ scrollHeight = 5000, clientHeight = 800 } = {}) {
     scrollHeight,
     clientHeight,
     scrollTop: 0,
+    // Fork: scrollLiveTail looks for the streaming part; none here, so it follows the tail.
+    querySelectorAll: () => [],
     calls: [],
     getBoundingClientRect: () => ({ top: 0 }),
     scrollTo({ top, behavior }) {

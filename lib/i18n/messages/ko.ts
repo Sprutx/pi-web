@@ -50,6 +50,7 @@ export const koLocale: LocalePlugin = {
     "settings.themeZenburn": "Zenburn",
     "settings.themeSystem": "시스템 설정",
     "settings.thinkingExpandedDefault": "사고 블록을 기본적으로 펼치기",
+    "settings.stayAtReplyStart": "Stay at start of long replies",
     "settings.chat": "채팅",
     "settings.enterSendMode": "전송 키",
     "settings.enterSendModeEnter": "Enter",

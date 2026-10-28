@@ -50,6 +50,7 @@ export const ruLocale: LocalePlugin = {
     "settings.themeZenburn": "Zenburn",
     "settings.themeSystem": "Системная",
     "settings.thinkingExpandedDefault": "Раскрывать блоки рассуждения по умолчанию",
+    "settings.stayAtReplyStart": "Держать начало длинного ответа",
     "settings.chat": "Чат",
     "settings.enterSendMode": "Клавиша отправки",
     "settings.enterSendModeEnter": "Enter",

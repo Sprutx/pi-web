@@ -5,8 +5,12 @@ import {
   CHAT_SCROLL_REATTACH_TOLERANCE,
   CHAT_SCROLL_TAIL_TOLERANCE,
   getLiveFollowAttached,
+  getFinalAnswerTop,
+  getLiveFollowTop,
+  isScrollAtTail,
   shouldShowScrollToLatest,
 } from "@/lib/chat-lazy-load";
+import { isStayAtReplyStartEnabled } from "@/lib/stay-at-reply-start-preference";
 
 // The chat transcript's scroll: the initial jump to the newest message, the live follow of a
 // streaming reply while the reader is at the tail, the sent prompt anchored at the top while
@@ -60,6 +64,8 @@ export function useTranscriptScroll({
   const lastUserMsgRef = useRef<HTMLDivElement | null>(null);
   const pendingScrollToUserRef = useRef(false);
   const isNearBottomRef = useRef(true);
+  // Fork: true while live-follow holds the view at the top of a long part, not at the tail.
+  const liveFollowHeldRef = useRef(false);
   const previousScrollTopRef = useRef(0);
   const liveFollowFrameRef = useRef<number | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -80,7 +86,54 @@ export function useTranscriptScroll({
     // streaming content follows the tail.
     container.scrollTo({ top: container.scrollHeight, behavior });
     previousScrollTopRef.current = container.scrollTop;
+    liveFollowHeldRef.current = false;
   }, []);
+
+  // Fork: live-follow the tail while the streaming part fits the screen, then its top.
+  const scrollLiveTail = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    if (!isStayAtReplyStartEnabled()) {
+      scrollToBottom("auto");
+      return;
+    }
+    const blocks = container.querySelectorAll("[data-message-blocks]");
+    const part = blocks[blocks.length - 1]?.lastElementChild;
+    if (!part) {
+      scrollToBottom("auto");
+      return;
+    }
+    const partTop = part.getBoundingClientRect().top
+      - container.getBoundingClientRect().top
+      + container.scrollTop;
+    const top = getLiveFollowTop(
+      container.scrollTop, container.clientHeight, container.scrollHeight, partTop,
+    );
+    liveFollowHeldRef.current = top < container.scrollHeight - container.clientHeight - CHAT_SCROLL_TAIL_TOLERANCE;
+    if (top === container.scrollTop) return;
+    container.scrollTo({ top, behavior: "auto" });
+    previousScrollTopRef.current = container.scrollTop;
+  }, [scrollToBottom]);
+
+  // Fork: the run ended and its steps folded into one row: put the final answer's top
+  // at the top of the view instead of letting the browser clamp to the bottom.
+  const scrollFinalAnswerToStart = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const answers = container.querySelectorAll("[data-message-role=\"assistant\"]");
+    const answer = answers[answers.length - 1];
+    if (!answer) {
+      scrollToBottom("auto");
+      return;
+    }
+    const answerTop = answer.getBoundingClientRect().top
+      - container.getBoundingClientRect().top
+      + container.scrollTop;
+    const top = getFinalAnswerTop(answerTop, container.clientHeight, container.scrollHeight);
+    container.scrollTo({ top, behavior: "auto" });
+    previousScrollTopRef.current = container.scrollTop;
+    liveFollowHeldRef.current = top < container.scrollHeight - container.clientHeight - CHAT_SCROLL_TAIL_TOLERANCE;
+  }, [scrollToBottom]);
 
   const scrollToLatest = useCallback(() => {
     // The reader asked for the tail, so the live follow attaches now, as if they had scrolled
@@ -99,10 +152,10 @@ export function useTranscriptScroll({
       // streaming content; otherwise the scroll may target stale layout.
       liveFollowFrameRef.current = requestAnimationFrame(() => {
         liveFollowFrameRef.current = null;
-        if (isNearBottomRef.current) scrollToBottom("auto");
+        if (isNearBottomRef.current) scrollLiveTail();
       });
     }
-  }, [scrollToBottom]);
+  }, [scrollLiveTail]);
 
   const anchorPrompt = useCallback(() => {
     pendingScrollToUserRef.current = true;
@@ -137,6 +190,7 @@ export function useTranscriptScroll({
 
     cancelLiveFollow();
     isNearBottomRef.current = true;
+    liveFollowHeldRef.current = false;
     previousScrollTopRef.current = targetTop;
     container.scrollTo({ top: targetTop, behavior: "auto" });
   }, [cancelLiveFollow]);
@@ -145,6 +199,7 @@ export function useTranscriptScroll({
     const container = scrollContainerRef.current;
     if (container) {
       const { scrollTop, clientHeight, scrollHeight } = container;
+      const previousTop = previousScrollTopRef.current;
       const isAgentRunning = agentRunningRef.current;
       const wasAttached = isNearBottomRef.current;
       const isAttached = getLiveFollowAttached(
@@ -159,15 +214,18 @@ export function useTranscriptScroll({
       );
       isNearBottomRef.current = isAttached;
       previousScrollTopRef.current = scrollTop;
+      // Fork: only the reader scrolling down to the tail ends the hold: a clamp by the
+      // browser, after the content got shorter, moves the view up.
+      if (scrollTop > previousTop && isScrollAtTail(scrollTop, clientHeight, scrollHeight)) liveFollowHeldRef.current = false;
       const shouldShow = shouldShowScrollToLatest(scrollTop, clientHeight, scrollHeight);
       setShowScrollToBottom((previous) => (previous === shouldShow ? previous : shouldShow));
       if (!wasAttached && isAttached && isAgentRunning) {
-        scrollToBottom("auto");
+        scrollLiveTail();
       } else if (!isAttached) {
         cancelLiveFollow();
       }
     }
-  }, [agentRunningRef, cancelLiveFollow, scrollToBottom]);
+  }, [agentRunningRef, cancelLiveFollow, scrollLiveTail]);
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -193,10 +251,11 @@ export function useTranscriptScroll({
         initialScrollDoneRef.current = true;
         scrollToBottom("instant");
       } else if (!agentRunningRef.current && isNearBottomRef.current) {
-        scrollToBottom("auto");
+        if (liveFollowHeldRef.current) scrollFinalAnswerToStart();
+        else scrollToBottom("auto");
       }
     }
-  }, [messageCount, agentRunning, agentRunningRef, scrollToBottom, scrollUserMsgToTop]);
+  }, [messageCount, agentRunning, agentRunningRef, scrollToBottom, scrollFinalAnswerToStart, scrollUserMsgToTop]);
 
   // A follow still waiting for its frame when the chat closes.
   useEffect(() => cancelLiveFollow, [cancelLiveFollow]);
