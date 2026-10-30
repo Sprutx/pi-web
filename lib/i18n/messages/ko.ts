@@ -1923,6 +1923,8 @@ export const koLocale: LocalePlugin = {
     "i18n.after": "변경 후",
     "diff.unchangedLine": "변경 없는 줄 1개",
     "diff.unchangedLines": "변경 없는 줄 {count}개",
+    "i18n.newFile": "New file",
+    "i18n.deletedFile": "Deleted file",
     "i18n.sessionComplete": "작업 완료",
     "i18n.taskFinished": "요청한 작업이 완료되었습니다.",
     "i18n.attentionNeeded": "Pi에서 확인이 필요합니다",
