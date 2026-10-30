@@ -1908,6 +1908,8 @@ export const ruLocale: LocalePlugin = {
     "i18n.after": "После",
     "diff.unchangedLine": "1 неизменённая строка",
     "diff.unchangedLines": "{count} неизменённых строк",
+    "i18n.newFile": "Новый файл",
+    "i18n.deletedFile": "Удалённый файл",
     "i18n.sessionComplete": "Сеанс завершён",
     "i18n.taskFinished": "Задача завершена.",
     "i18n.attentionNeeded": "Pi требует вашего внимания",
