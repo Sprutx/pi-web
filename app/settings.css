@@ -1801,6 +1801,12 @@
   margin: 6px 0 0;
 }
 
+/* Fork: a second option group after such a note (Sidebar's Project order under
+   "Phones always use tabs.") keeps the gap the section's groups have. */
+.settings-chat-options + .settings-general-description + .settings-chat-options {
+  margin-top: 16px;
+}
+
 /* Fifteen columns: System spans the first row; then five light themes and five dark ones
    (three columns each), and a row of three wide tiles (five columns each). */
 .settings-theme-options {
