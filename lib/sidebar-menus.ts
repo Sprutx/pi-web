@@ -132,6 +132,8 @@ export interface GroupMenuInput {
   deletableCount: number;
   /** The OS file manager item's label; null where the server cannot open one for this browser. */
   fileManagerLabel: string | null;
+  /** Fork: projects sorted by activity (Settings), so the order is not the user's to change. */
+  byActivity?: boolean;
 }
 
 /** What a group menu's items do, each for the menu's project. */
@@ -207,22 +209,25 @@ export function groupMenuItems(input: GroupMenuInput, actions: GroupMenuActions,
       onSelect: () => actions.openInFileManager(),
     }]),
     { type: "separator", id: "separator-layout" },
-    {
-      type: "item",
-      id: "move-up",
-      label: t("sidebar.moveProjectUp"),
-      icon: "chevron-up",
-      disabled: up === null,
-      onSelect: () => { if (up) actions.move(up.anchorKey, up.position); },
-    },
-    {
-      type: "item",
-      id: "move-down",
-      label: t("sidebar.moveProjectDown"),
-      icon: "chevron-down",
-      disabled: down === null,
-      onSelect: () => { if (down) actions.move(down.anchorKey, down.position); },
-    },
+    // Fork: sorted by activity (Settings), the order is not the user's to change.
+    ...(input.byActivity ? [] : [
+      {
+        type: "item",
+        id: "move-up",
+        label: t("sidebar.moveProjectUp"),
+        icon: "chevron-up",
+        disabled: up === null,
+        onSelect: () => { if (up) actions.move(up.anchorKey, up.position); },
+      },
+      {
+        type: "item",
+        id: "move-down",
+        label: t("sidebar.moveProjectDown"),
+        icon: "chevron-down",
+        disabled: down === null,
+        onSelect: () => { if (down) actions.move(down.anchorKey, down.position); },
+      },
+    ] satisfies SidebarMenuEntry[]),
     {
       // This project open, every other one closed.
       type: "item",

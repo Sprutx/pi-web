@@ -96,6 +96,7 @@ import {
   chunkForSessionUiRequests,
   MAX_PROJECT_ORDER_KEYS,
   MAX_SESSION_UI_IDS_PER_REQUEST,
+  projectSortMode,
   type ProjectMovePosition,
   type SessionUiStateRequest,
 } from "@/lib/session-ui-state-shared";
@@ -752,6 +753,8 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onSelectSid
     snapshot: snapshotUiState,
     noteRevision: noteUiRevision,
   } = useSessionUiState();
+  // Settings › General › Sidebar: groups follow activity, not the kept order.
+  const projectsByActivity = projectSortMode(uiState) === "activity";
 
   // The session list and who runs (hooks/useSessionCatalog.ts).
   const {
@@ -2516,6 +2519,7 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onSelectSid
       archivedCount: archiveIndex.countByProject.get(project.key) ?? 0,
       deletableCount: deletable.ids.length,
       fileManagerLabel: fileManagerPlatformName === null ? null : fileManagerLabel,
+      byActivity: projectsByActivity,
     }, {
       setPinned: (pinned) => { void applyUiState({ action: "pin-project", projectKey: project.key, root: project.root, pinned }); },
       rename: () => startProjectRename(project),
@@ -2652,7 +2656,8 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onSelectSid
     onOpenOtherProject: handleOpenOtherProject,
     onOpenArchive: () => openArchiveView(),
     // The archive view has no group rows: only the main tree's can be dragged.
-    onMoveGroup: moveProject,
+    // Sorted by activity, a group has no place of its own to move.
+    onMoveGroup: projectsByActivity ? undefined : moveProject,
   } as const;
 
   const explorerCwd = selectedCwd ?? selectedCwdProp ?? null;
