@@ -19,7 +19,7 @@ import { MessageView } from "./MessageView";
 import { MarkdownBody } from "./MarkdownBody";
 import { ChatInput, getUserMessageDraftImages, getUserMessageText, type ChatInputHandle } from "./ChatInput";
 import { ChatMinimap, useMessageRefs } from "./ChatMinimap";
-import { isEntryOnBranch } from "@/lib/bookmark-branch";
+import { branchEndFrom, isEntryOnBranch } from "@/lib/bookmark-branch";
 import { BookmarkMark } from "./BookmarkMark";
 import { ExtensionStatusBar } from "./ExtensionStatusBar";
 import { AnsiText } from "./AnsiText";
@@ -488,7 +488,8 @@ export function ChatWindow({ session, searchTarget, onSearchTargetHandled, initi
   // already active, so wait for the same quiet point as initialPrompt. A
   // bookmark on the open branch only scrolls there: moving the leaf would cut
   // the transcript at it and branch the next prompt from it. One on another
-  // branch moves the tree leaf, then scrolls to it the same way.
+  // branch moves the tree leaf to the end of that branch, not to the entry,
+  // then scrolls to it the same way: the next prompt goes on at the end.
   const initialTreeTargetSentRef = useRef<number | null>(null);
   const [bookmarkJump, setBookmarkJump] = useState<{ sessionId: string; entryId: string } | null>(null);
   const sessionTree = sessionData?.tree;
@@ -504,7 +505,7 @@ export function ChatWindow({ session, searchTarget, onSearchTargetHandled, initi
       setBookmarkJump({ sessionId, entryId });
       return;
     }
-    void handleNavigate(entryId).then((moved) => {
+    void handleNavigate(branchEndFrom(sessionTree ?? [], entryId) ?? entryId).then((moved) => {
       if (moved) setBookmarkJump({ sessionId, entryId });
     });
   }, [initialTreeTarget, loading, error, handleNavigate, onInitialTreeTargetConsumed, session?.id, sessionTree, activeLeafId]);

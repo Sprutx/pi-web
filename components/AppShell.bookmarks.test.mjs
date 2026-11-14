@@ -33,9 +33,10 @@ test("书签跳转经 pendingTreeTarget 交给 ChatWindow", () => {
 test("ChatWindow 只为目标会话执行一次 navigate_tree", () => {
   assert.match(window, /if \(initialTreeTargetSentRef\.current === initialTreeTarget\.token\) return;/);
   assert.match(window, /if \(session\?\.id !== initialTreeTarget\.sessionId\) return;/);
-  // A bookmark on the open branch only scrolls; one on another branch moves the leaf first.
+  // A bookmark on the open branch only scrolls; one on another branch moves the
+  // leaf to the end of that branch first, so the next prompt does not branch.
   assert.match(window, /if \(isEntryOnBranch\(sessionTree \?\? \[\], activeLeafId, entryId\)\) \{\s*setBookmarkJump\(\{ sessionId, entryId \}\);\s*return;/);
-  assert.match(window, /void handleNavigate\(entryId\)\.then\(\(moved\) => \{\s*if \(moved\) setBookmarkJump\(\{ sessionId, entryId \}\);/);
+  assert.match(window, /void handleNavigate\(branchEndFrom\(sessionTree \?\? \[\], entryId\) \?\? entryId\)\.then\(\(moved\) => \{\s*if \(moved\) setBookmarkJump\(\{ sessionId, entryId \}\);/);
   // Wait for the same quiet point as initialPrompt, so a session switch that
   // is still loading cannot navigate the wrong transcript.
   assert.match(window, /if \(loading \|\| error \|\| !initialTreeTarget\) return;/);
