@@ -1359,6 +1359,13 @@ button.extension-widget-trigger:focus-visible {
   column-gap: 2ch;
 }
 
+/* A side wider than the shelf takes a line of its own and ends in an ellipsis at the edge. */
+.extension-footer-side {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .extension-footer-side.is-end {
   margin-left: auto;
 }
