@@ -1369,6 +1369,7 @@ button.extension-widget-trigger:focus-visible {
   flex: 0 0 auto;
   min-width: 0;
   padding: 6px 12px;
+  font-size: calc(11px + var(--chat-font-size-offset, 0px));
 }
 
 .extension-status-shelf.has-status .extension-footer,
