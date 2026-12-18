@@ -138,3 +138,57 @@ export function normalizeCustomPanelLines(lines: string[]): string[] {
   while (normalized.length > 0 && stripAnsi(normalized[normalized.length - 1]).trim() === "") normalized.pop();
   return normalized.length ? normalized : lines.map((line) => line.replace(TUI_CURSOR_MARKER_RE, ""));
 }
+
+/** A run of plain spaces at least this long is the padding between a line's two sides. */
+export const TERMINAL_LINE_GAP = 3;
+
+/**
+ * A terminal line laid out as two sides with padding between them (a footer's left text and
+ * right-aligned meter), split at the last such run of plain spaces: `[left, right]`, or `null`
+ * for a line without one. Spaces on a background colour are drawn, not padding, so they never
+ * split. `right` starts with the SGR sequences seen before it, so it draws in the same style
+ * on its own; its trailing spaces are dropped.
+ */
+export function splitTerminalLineAtGap(line: string, minGap = TERMINAL_LINE_GAP): [string, string] | null {
+  const text = line.replace(TUI_CURSOR_MARKER_RE, "");
+  let background = false;
+  let seenVisible = false;
+  let runStart = -1;
+  let runLength = 0;
+  let runEnd = -1;
+  let runSgr = "";
+  let sgrSoFar = "";
+  let best: { start: number; end: number; sgr: string } | null = null;
+  let i = 0;
+  while (i < text.length) {
+    if (text.charCodeAt(i) === 0x1b) {
+      const rest = text.slice(i);
+      const sgr = rest.match(SGR_AT_START_RE);
+      const escape = sgr ?? rest.match(ANSI_ESCAPE_AT_START_RE);
+      if (escape) {
+        if (sgr) {
+          background = backgroundAfterSgr(sgr[1], background);
+          sgrSoFar += sgr[0];
+        }
+        i += escape[0].length;
+        continue;
+      }
+    }
+    if (text[i] === " " && !background) {
+      if (runLength === 0) runStart = i;
+      runLength += 1;
+      runSgr = sgrSoFar;
+      i += 1;
+      runEnd = i;
+      continue;
+    }
+    // A visible character (or a drawn space) ends the run: it is a gap only between two sides.
+    if (runLength >= minGap && seenVisible) best = { start: runStart, end: runEnd, sgr: runSgr };
+    runLength = 0;
+    seenVisible = true;
+    i += 1;
+  }
+  if (!best) return null;
+  const right = text.slice(best.end).replace(/ +$/, "");
+  return [text.slice(0, best.start), best.sgr + right];
+}

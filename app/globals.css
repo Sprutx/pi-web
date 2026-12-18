@@ -1346,6 +1346,23 @@ button.extension-widget-trigger:focus-visible {
   font-size: calc(11px + var(--chat-font-size-offset, 0px));
 }
 
+/* An empty footer line keeps its height, as a terminal row does. */
+.extension-footer-line {
+  min-height: 1lh;
+}
+
+/* Two sides with padding between: at the edges on a wide shelf, the right one under the left
+   one (still at the right edge) when both do not fit. */
+.extension-footer-line.is-split {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2ch;
+}
+
+.extension-footer-side.is-end {
+  margin-left: auto;
+}
+
 .extension-status-shelf.has-status .extension-footer,
 .extension-status-shelf.has-widgets .extension-footer {
   border-top: 1px solid var(--border);

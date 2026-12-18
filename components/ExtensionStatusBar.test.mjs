@@ -237,8 +237,13 @@ test("a custom footer takes the status line's place, as it replaces pi's footer"
     footer: ["left      right", "\u001b[2mmeter\u001b[0m"],
   });
   assert.match(html, /class="extension-status-shelf has-footer"/);
-  assert.match(html, /<pre class="extension-footer">/);
-  assert.match(html, /left {6}right/);
+  assert.match(html, /<div class="extension-footer">/);
+  // Two sides with padding between are two boxes, so a narrow shelf puts one under the other.
+  assert.match(
+    html,
+    /<div class="extension-footer-line is-split"><span class="extension-footer-side"><span>left<\/span><\/span><span class="extension-footer-side is-end"><span>right<\/span><\/span><\/div>/,
+  );
+  assert.match(html, /<div class="extension-footer-line"><span>.*meter.*?<\/div>/);
   // The footer prints the statuses now, if it wants them shown.
   assert.doesNotMatch(html, /extension-status-line/);
   assert.doesNotMatch(html, /connected/);
@@ -274,7 +279,7 @@ test("a footer that draws nothing takes no room but still owns the statuses", ()
 
 test("a footer or header drawn as coloured spaces is shown", () => {
   const bar = "\u001b[42m          \u001b[0m";
-  assert.match(renderStatusBar({ statuses: [], footer: [bar] }), /<pre class="extension-footer">/);
+  assert.match(renderStatusBar({ statuses: [], footer: [bar] }), /<div class="extension-footer">/);
   assert.match(
     renderToStaticMarkup(React.createElement(ExtensionHeader, { lines: [bar] })),
     /<pre class="extension-header">/,
