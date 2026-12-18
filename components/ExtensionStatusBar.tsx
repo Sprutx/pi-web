@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { isBlankAnsiLine, stripAnsi } from "@/lib/ansi";
+import { isBlankAnsiLine, splitTerminalLineAtGap, stripAnsi } from "@/lib/ansi";
 import type { ExtensionStatusItem, ExtensionWidgetItem } from "@/lib/types";
 import { AnsiText } from "./AnsiText";
 import { ExtensionWidgets } from "./ExtensionWidgets";
@@ -71,6 +71,24 @@ export function buildExtensionStatusCells(
   return cells;
 }
 
+/**
+ * One line of a custom footer. The footer is drawn at a fixed width, wider than a phone: a line
+ * with padding between two sides shows them as two boxes instead, at the edges of a wide shelf
+ * and one under the other on a narrow one.
+ */
+function ExtensionFooterLine({ line }: { line: string }) {
+  const sides = splitTerminalLineAtGap(line);
+  if (!sides) {
+    return <div className="extension-footer-line"><AnsiText text={line} cells /></div>;
+  }
+  return (
+    <div className="extension-footer-line is-split">
+      <span className="extension-footer-side"><AnsiText text={sides[0]} cells /></span>
+      <span className="extension-footer-side is-end"><AnsiText text={sides[1]} cells /></span>
+    </div>
+  );
+}
+
 /** The lines of an extension's `ctx.ui.setHeader()` component, at the top of the transcript. */
 export const ExtensionHeader = memo(function ExtensionHeader({ lines }: { lines: string[] | null }) {
   if (!lines || lines.every(isBlankAnsiLine)) return null;
@@ -98,8 +116,8 @@ export function ExtensionStatusBar({
 }) {
   const cells = buildExtensionStatusCells(statuses, { customFooter: footer !== null });
   // A footer that draws nothing takes no room, as in pi's TUI.
-  const footerText = footer && !footer.every(isBlankAnsiLine) ? footer.join("\n") : null;
-  if (cells.length === 0 && widgets.length === 0 && !footerText) return null;
+  const footerLines = footer && !footer.every(isBlankAnsiLine) ? footer : null;
+  if (cells.length === 0 && widgets.length === 0 && !footerLines) return null;
 
   const hasCommands = cells.some((cell) => cell.kind === "command");
   const plainStatusLine = cells
@@ -137,13 +155,13 @@ export function ExtensionStatusBar({
 
   return (
     <div
-      className={`extension-status-shelf${widgets.length > 0 ? " has-widgets" : ""}${cells.length > 0 ? " has-status" : ""}${hasCommands ? " has-commands" : ""}${footerText ? " has-footer" : ""}`}
+      className={`extension-status-shelf${widgets.length > 0 ? " has-widgets" : ""}${cells.length > 0 ? " has-status" : ""}${hasCommands ? " has-commands" : ""}${footerLines ? " has-footer" : ""}`}
     >
       {widgets.length > 0 ? <ExtensionWidgets widgets={widgets}>{statusLine}</ExtensionWidgets> : statusLine}
-      {footerText && (
-        <pre className="extension-footer">
-          <AnsiText text={footerText} cells />
-        </pre>
+      {footerLines && (
+        <div className="extension-footer">
+          {footerLines.map((line, index) => <ExtensionFooterLine key={index} line={line} />)}
+        </div>
       )}
     </div>
   );
