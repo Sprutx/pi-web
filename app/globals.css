@@ -1365,6 +1365,12 @@ button.extension-widget-trigger:focus-visible {
   flex: 0 0 auto;
 }
 
+/* In this column the panel's `flex-basis: 100%` is a height: the panel took the whole shelf and
+   pushed the widget row and the footer out of sight. It takes only its own lines here. */
+.extension-status-shelf.has-footer > .extension-widget-panels {
+  flex: 0 1 auto;
+}
+
 .extension-footer {
   flex: 0 0 auto;
   min-width: 0;
