@@ -66,13 +66,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Fork: Sprutx/pi-web
 
-This fork keeps its own changes on a single branch, `sprutx/main`, on top of an upstream release (`agegr/pi-web`, remote `upstream`). Each upstream base is pinned by a tag `vY-fork` (`v0.9.3-fork`, `v0.12.2-fork`). Never push to `upstream`: push is disabled there.
+This fork keeps only the changes the upstream does not take, on a single branch, `sprutx/main`, on top of an upstream release (`agegr/pi-web`, remote `upstream`). `sprutx/main` is the default branch of `Sprutx/pi-web` on GitHub. Each upstream base is pinned by a tag `vY-fork` (`v0.9.3-fork` ... `v0.22.2-fork`). Never push to `upstream`: push is disabled there.
+
+A commit the upstream merged leaves the fork at the next rebase. A rejected change stays in the fork and gets a line under "Differences from upstream" in `README.md` and `docs/README.ru.md`.
+
+Fork-only documentation lives in one commit `docs(fork): ...` at the top of `sprutx/main`: the block at the top of `README.md` and the three `docs/README.*.md`, links to `Sprutx/pi-web` in the docs, this section. Links to upstream builds (npm, releases, GHCR, the demo) and to upstream issues stay `agegr/pi-web`. Never put this commit into a `pr/*` branch.
+
+A change for the upstream: a branch `pr/<name>` from the upstream release tag or `upstream/main`, the same commit as in the fork, `git push origin pr/<name>`, then a pull request to `agegr/pi-web`.
 
 Moving the fork to a new upstream release `vX` happens only on the owner's command and only in this order:
 
 1. Tag the current `sprutx/main` as `vY-fork` (`vY` is the current base) and push it: `git push origin vY-fork`.
 2. `git rebase vX`.
-3. `git push origin sprutx/main --force-with-lease`.
-4. Update the fork pin in `versions.lock.json` of the `pi-custom` repository.
+3. In the `docs(fork)` commit, update the base release (`v0.23.0` now) and the differences list in `README.md` and `docs/README.ru.md`.
+4. `git push origin sprutx/main --force-with-lease`.
+5. Update the fork pin in `versions.lock.json` of the `pi-custom` repository.
 
 Do not start the rebase without the tag: after the force-push only the tag keeps the old commits reachable, and the pinned sha may become unfetchable.

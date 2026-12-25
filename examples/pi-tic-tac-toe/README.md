@@ -4,11 +4,11 @@ Tic-tac-toe against the agent for [pi](https://pi.dev). `/tic-tac-toe` opens a
 board and keeps it open: you play X, and each move hands the turn to the agent,
 which plays O with the `tic_tac_toe_play` tool.
 
-It is also [Pi Web](https://github.com/agegr/pi-web/blob/main/README.md)'s example of a command's web card ([ADR
-0008](https://github.com/agegr/pi-web/blob/main/docs/adr/0008-web-plugins.md)). The pi CLI shows the board as a TUI
+It is also [Pi Web](https://github.com/Sprutx/pi-web/blob/sprutx/main/README.md)'s example of a command's web card ([ADR
+0008](https://github.com/Sprutx/pi-web/blob/sprutx/main/docs/adr/0008-web-plugins.md)). The pi CLI shows the board as a TUI
 component. Pi Web draws it as a card in a right-panel tab, beside an idle chat
 where the agent's moves show up, and falls back to the TUI board if the card
-cannot load. [`pi-ask-user`](https://github.com/agegr/pi-web/blob/main/examples/pi-ask-user) is the example of a
+cannot load. [`pi-ask-user`](https://github.com/Sprutx/pi-web/blob/sprutx/main/examples/pi-ask-user) is the example of a
 tool's card.
 
 ## Install

@@ -2,13 +2,15 @@
 
 [English](../README.md) | [日本語](./README.ja.md) | [Русский](./README.ru.md)
 
+> 这是 [agegr/pi-web](https://github.com/agegr/pi-web) 的 Sprutx 分支（默认分支 `sprutx/main`）。与上游的区别见 [README.md](../README.md#differences-from-upstream)。
+
 [pi 编程智能体](https://github.com/earendil-works/pi)的本地浏览器界面。Pi Web 与 pi 共用本机配置和会话文件，可在浏览器中查找和继续对话、运行智能体、配置模型与资源，并查看项目文件。
 
 **[在线体验演示 →](https://agegr.github.io/pi-web/)**：真实界面，带示例会话和文件，直接在浏览器里运行；回复都是预设的。
 
 中文微信群：请查看 [GitHub Discussions 帖子](https://github.com/agegr/pi-web/discussions/271)。
 
-![Pi Web 展示包含结构化 Markdown、工具调用和项目导航的 pi 会话](https://raw.githubusercontent.com/agegr/pi-web/main/docs/screenshot2.png)
+![Pi Web 展示包含结构化 Markdown、工具调用和项目导航的 pi 会话](https://raw.githubusercontent.com/Sprutx/pi-web/sprutx/main/docs/screenshot2.png)
 
 ## 功能
 

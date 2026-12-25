@@ -2,11 +2,43 @@
 
 [中文文档](./docs/README.zh-CN.md) | [日本語](./docs/README.ja.md) | [Русский](./docs/README.ru.md)
 
+> **This is the Sprutx fork of [agegr/pi-web](https://github.com/agegr/pi-web).** The default branch `sprutx/main` is the upstream release `v0.23.0` plus the changes listed below. The demo, desktop apps, npm package and Docker image further down are upstream builds without these changes.
+
+## Differences from upstream
+
+Only in this fork:
+
+- **Bookmarks panel**: bookmarks of all sessions in one panel; a click opens the session at the end of the bookmark's branch, so the next prompt does not start a new branch.
+- **Move a session to another project**: from the session menu and with buttons in the session row.
+- **Project order by activity**: a switch in Settings puts the project with the newest session on top.
+- **Stay at start of long replies**: a switch in Settings stops live scroll at the start of a long reply part.
+- **Tool calls**: a command stays on one line, and tool output wraps.
+- **Extension footer**: the font is 3px smaller than the chat text; on a narrow screen a footer line splits into two sides, and a side that is too wide ends in an ellipsis.
+- **Widgets**: permission action rows stay pinned and readable; an open widget panel does not push the widget row and the extension footer out of sight.
+
+Also here before an upstream release; upstream took them in `v0.24.0`: a `diff` fence in a reply looks like a tool result, with the file name above a one-file diff and without git `a/` `b/` prefixes; the diff of an applied edit shows without expanding the block; conversation search gets 10 s instead of 3 s.
+
+Run the fork from source (Node.js 22.19.0 or newer):
+
+```bash
+git clone -b sprutx/main https://github.com/Sprutx/pi-web.git
+cd pi-web
+npm install
+npm run build
+npm start
+```
+
+Report fork bugs in [Sprutx/pi-web issues](https://github.com/Sprutx/pi-web/issues). Changes that suit the upstream go to `agegr/pi-web` as pull requests from separate `pr/*` branches.
+
+---
+
+## Pi Web (upstream README)
+
 Local browser UI for the [pi coding agent](https://github.com/earendil-works/pi). Pi Web uses the same local configuration and session files as pi, so you can browse and resume conversations, run agent turns, configure models and resources, and inspect project files from a browser.
 
 **[Try the interactive demo →](https://agegr.github.io/pi-web/)** The real UI with sample sessions and files, right in your browser; replies are pre-written.
 
-![Pi Web displaying a pi session with structured Markdown, tool calls, and project navigation](https://raw.githubusercontent.com/agegr/pi-web/main/docs/screenshot2.png)
+![Pi Web displaying a pi session with structured Markdown, tool calls, and project navigation](https://raw.githubusercontent.com/Sprutx/pi-web/sprutx/main/docs/screenshot2.png)
 
 ## Features
 

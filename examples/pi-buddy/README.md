@@ -1,6 +1,6 @@
 # Pi Buddy
 
-An interactive Three.js Web Card for [Pi Web](https://github.com/agegr/pi-web) featuring a weathered repair robot at an overgrown railway station. The extension sends the card only a busy flag and an optional activity label. The animation uses scripted terminal text and never receives prompts, tool arguments, results or error details.
+An interactive Three.js Web Card for [Pi Web](https://github.com/Sprutx/pi-web) featuring a weathered repair robot at an overgrown railway station. The extension sends the card only a busy flag and an optional activity label. The animation uses scripted terminal text and never receives prompts, tool arguments, results or error details.
 
 ## Install
 

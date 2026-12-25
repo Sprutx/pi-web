@@ -98,7 +98,7 @@ Both show the same thing. Answer a dialog in either.
 Try the same thing in pi's terminal first.
 
 - It fails in both: report it to the plugin's author.
-- It fails only in Pi Web: [open an issue](https://github.com/agegr/pi-web/issues) with the plugin's name and what it does in each.
+- It fails only in Pi Web: [open an issue](https://github.com/Sprutx/pi-web/issues) with the plugin's name and what it does in each.
 
 ## For plugin authors
 

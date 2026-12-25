@@ -98,7 +98,7 @@ pi 的插件（pi 叫“扩展”或“包”）在 Pi Web 里可以直接用。
 先在终端的 pi 里做同样的操作。
 
 - 两边都不正常：向插件作者反馈。
-- 只有 Pi Web 不正常：[提交 issue](https://github.com/agegr/pi-web/issues)，写上插件名和两边各自的表现。
+- 只有 Pi Web 不正常：[提交 issue](https://github.com/Sprutx/pi-web/issues)，写上插件名和两边各自的表现。
 
 ## 给插件作者
 

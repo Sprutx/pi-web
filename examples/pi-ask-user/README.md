@@ -9,7 +9,7 @@ answers, instead of guessing. You can always answer in your own words.
 | Where | What you see |
 |---|---|
 | pi in a terminal | A questionnaire below the chat, one tab per question |
-| [Pi Web](https://github.com/agegr/pi-web/blob/main/README.md) | A card in the chat, with the browser's own controls; the terminal questionnaire if the card cannot load |
+| [Pi Web](https://github.com/Sprutx/pi-web/blob/sprutx/main/README.md) | A card in the chat, with the browser's own controls; the terminal questionnaire if the card cannot load |
 | RPC hosts (the VS Code extension, Zed and other ACP clients) | The host's own dialogs, one question at a time |
 | A run with no one to answer (`pi -p`, `--mode json`) | Nothing: the model is not offered the tool |
 
@@ -112,7 +112,7 @@ loads the folder where it is, so an edit shows after `/reload`.
 ## Writing a web card of your own
 
 This package is also the example web plugin for Pi Web
-([ADR 0008](https://github.com/agegr/pi-web/blob/main/docs/adr/0008-web-plugins.md)).
+([ADR 0008](https://github.com/Sprutx/pi-web/blob/sprutx/main/docs/adr/0008-web-plugins.md)).
 The card and the terminal questionnaire answer the same `ctx.ui.custom()` call:
 
 ```ts
@@ -129,5 +129,5 @@ The pi CLI ignores both messages. In Pi Web, the card's `card.done(answers)` is
 the factory's `done`, so the extension gets its answer the same way in both.
 The card's answer comes from the browser, so the extension checks it as it
 checks the terminal's. The
-[author's guide](https://github.com/agegr/pi-web/blob/main/docs/integrations.md#web-cards-for-extension-tools-and-commands)
+[author's guide](https://github.com/Sprutx/pi-web/blob/sprutx/main/docs/integrations.md#web-cards-for-extension-tools-and-commands)
 has the card's whole API.

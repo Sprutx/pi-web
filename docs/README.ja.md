@@ -2,11 +2,13 @@
 
 [English](../README.md) | [简体中文](./README.zh-CN.md) | [Русский](./README.ru.md)
 
+> これは [agegr/pi-web](https://github.com/agegr/pi-web) の Sprutx フォークです（デフォルトブランチ `sprutx/main`）。アップストリームとの違いは [README.md](../README.md#differences-from-upstream) を参照してください。
+
 [pi コーディングエージェント](https://github.com/earendil-works/pi) のローカルブラウザー UI です。Pi Web は pi と同じローカル設定とセッションファイルを使用し、ブラウザーから会話の検索と再開、エージェントの実行、モデルやリソースの設定、プロジェクトファイルの確認を行えます。
 
 **[インタラクティブデモを試す →](https://agegr.github.io/pi-web/)**：サンプルのセッションとファイルを使った実際の UI が、ブラウザーでそのまま動きます。返信はあらかじめ用意されたものです。
 
-![構造化された Markdown、ツール呼び出し、プロジェクトナビゲーションとともに pi セッションを表示する Pi Web](https://raw.githubusercontent.com/agegr/pi-web/main/docs/screenshot2.png)
+![構造化された Markdown、ツール呼び出し、プロジェクトナビゲーションとともに pi セッションを表示する Pi Web](https://raw.githubusercontent.com/Sprutx/pi-web/sprutx/main/docs/screenshot2.png)
 
 ## 機能
 
